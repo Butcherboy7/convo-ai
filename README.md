@@ -8,12 +8,13 @@ A voice language tutor you talk to in the browser. It listens, checks your gramm
 
 ```mermaid
 flowchart LR
-    B[Browser<br>React] <-->|audio over WebRTC| L[LiveKit]
-    B -->|asks for a token| T[Token server<br>FastAPI]
-    L <--> A[Agent]
-    subgraph A[Voice agent, Python]
-        V[Silero VAD] --> S[Whisper<br>speech to text] --> G[Grammar rules] --> M[Llama 3.3 70B] --> C[Cartesia<br>text to speech]
+    B["Browser (React)"] -->|asks for a token| T["Token server (FastAPI)"]
+    B <-->|audio over WebRTC| L["LiveKit"]
+    L -->|your voice| V
+    subgraph Agent["Voice agent (Python)"]
+        V["Silero VAD"] --> S["Whisper"] --> G["Grammar rules"] --> M["Llama 3.3 70B"] --> C["Cartesia"]
     end
+    C -->|spoken reply| L
 ```
 
 - **Grammar rules run before the language model.** About 50 common mistakes, such as "goed" or "he don't", are caught with plain rules. The model is told the exact mistake, so the correction is specific.
@@ -43,7 +44,7 @@ Open http://localhost:5173 and start talking.
 
 ## Deploying
 
-The `Dockerfile` puts the site, token server and agent in one image. `.github/workflows/deploy.yml` deploys it to an AWS EC2 server on every push to `main`.
+The `Dockerfile` puts the site, token server and agent in one image. `.github/workflows/deploy.yml` is the workflow for deploying it to an AWS EC2 server from `main`. The hosted version is offline right now.
 
 ## What's missing
 
