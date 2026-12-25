@@ -44,7 +44,7 @@ Open http://localhost:5173 and start talking.
 
 ## Deploying
 
-The `Dockerfile` puts the site, token server and agent in one image. `.github/workflows/deploy.yml` is the workflow for deploying it to an AWS EC2 server from `main`. The hosted version is offline right now.
+The `Dockerfile` puts the site, token server and agent in one image. `.github/workflows/deploy.yml` is the workflow for deploying it to an AWS EC2 server from `main`. `render.yaml` sets it up on Render instead.
 
 ## What's missing
 
