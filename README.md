@@ -1,5 +1,7 @@
 # Convo AI
 
+![Convo AI hears a mistake, "goed", and corrects it to "went"](docs/cover.jpg)
+
 A voice language tutor you talk to in the browser. It listens, checks your grammar, and answers out loud. You can interrupt it while it speaks.
 
 **Built with** Python, LiveKit Agents, Groq (Whisper and Llama 3.3 70B), Cartesia, FastAPI and React.
