@@ -1,79 +1,52 @@
-# Convo AI: Your Personal AI Language Tutor 🎙️✨
+# Convo AI
 
-Convo AI is a real-time, voice-first language tutoring system powered by **LiveKit**, **Groq**, and **Cartesia**. It features **Maya**, a passionate and empathetic AI tutor designed to help you practice languages through natural conversation.
+A voice language tutor you talk to in the browser. It listens, checks your grammar, and answers out loud. You can interrupt it while it speaks.
 
----
+**Built with** Python, LiveKit Agents, Groq (Whisper and Llama 3.3 70B), Cartesia, FastAPI and React.
 
-## 🚀 Quick Start (Local Setup)
+## How it works
 
-Follow these exact steps to get Maya running on your computer in less than 5 minutes.
+```mermaid
+flowchart LR
+    B[Browser<br>React] <-->|audio over WebRTC| L[LiveKit]
+    B -->|asks for a token| T[Token server<br>FastAPI]
+    L <--> A[Agent]
+    subgraph A[Voice agent, Python]
+        V[Silero VAD] --> S[Whisper<br>speech to text] --> G[Grammar rules] --> M[Llama 3.3 70B] --> C[Cartesia<br>text to speech]
+    end
+```
 
-### 1. Clone & Install
-Open your terminal and run:
+- **Grammar rules run before the language model.** About 50 common mistakes, such as "goed" or "he don't", are caught with plain rules. The model is told the exact mistake, so the correction is specific.
+- **All session state lives in the agent.** The browser only shows it. The live transcript travels over LiveKit data messages.
+- **Refreshing doesn't start a second tutor.** It used to: two agents would join one room and talk over each other. The browser now keeps the same identity after a refresh.
+
+## Run it locally
+
+You need Python 3.12, Node.js, and API keys for [LiveKit](https://livekit.io), [Groq](https://groq.com) and [Cartesia](https://cartesia.ai).
+
 ```bash
-# Clone the project
 git clone https://github.com/Butcherboy7/convo-ai.git
 cd convo-ai
-
-# Install everything
-cd agent && pip install -r requirements.txt
-cd ../frontend && npm install
-cd ..
+pip install -r agent/requirements.txt
+npm install --prefix frontend
 ```
 
-### 2. Set Up API Keys
-1. Create a file named `.env` inside the `agent/` folder.
-2. Paste the following and add your keys:
-```env
-LIVEKIT_URL=wss://your-project.livekit.cloud
-LIVEKIT_API_KEY=your-api-key
-LIVEKIT_API_SECRET=your-api-secret
-GROQ_API_KEY=your-groq-key
-CARTESIA_API_KEY=your-cartesia-key
-```
+Copy `agent/.env.example` to `agent/.env` and fill in your keys. Then start each part in its own terminal:
 
-### 3. Run It (3 Terminals)
+| Terminal | Folder | Command |
+|---|---|---|
+| Token server | `agent` | `python token_server.py` |
+| Voice agent | `agent` | `python agent.py dev` |
+| Website | `frontend` | `npm run dev` |
 
-**Terminal 1: Security Server**
-```bash
-cd agent
-python token_server.py
-```
+Open http://localhost:5173 and start talking.
 
-**Terminal 2: Maya's Brain (The Agent)**
-```bash
-cd agent
-python agent.py dev
-```
+## Deploying
 
-**Terminal 3: The Website**
-```bash
-cd frontend
-npm run dev
-```
+The `Dockerfile` puts the site, token server and agent in one image. `.github/workflows/deploy.yml` deploys it to an AWS EC2 server on every push to `main`.
 
-**Done!** Open **[http://localhost:5173](http://localhost:5173)** and start talking!
+## What's missing
 
----
+There are no automated tests yet, and the grammar rules cover English only.
 
-## 🌍 Cloud Deployment
-
-If you want to host this for others to use:
-
-### Option A: AWS (Recommended with Credits)
-1.  **Backend**: Use **AWS App Runner**. Point it to your repo, use the `Dockerfile`, and set port `8000`.
-2.  **Frontend**: Use **AWS Amplify**. Set `VITE_TOKEN_SERVER_URL` to your App Runner link + `/token`.
-
-### Option B: Render (Easiest Free Tier)
-1.  Click **New +** > **Blueprint** on Render.
-2.  Connect this repo and enter your API keys.
-3.  Update the frontend `VITE_TOKEN_SERVER_URL` in the Render dashboard once live.
-
----
-
-## 📖 Architecture
-1. **Agent**: Handles voice, logic, and grammar (Python/LiveKit).
-2. **Frontend**: The beautiful interface (React/Vite).
-3. **Token Server**: Issues secure access keys (FastAPI).
-
-See [HANDOFF.md](HANDOFF.md) for full technical details.
+More technical detail is in [HANDOFF.md](HANDOFF.md).
